@@ -106,7 +106,7 @@ Importing [`database/campus_note.sql`](database/campus_note.sql) creates the rel
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/clmilab/campus-note-php-mssql.git
+   git clone https://github.com/MDrakib-uddin/campus-note-php-mssql.git
    cd campus-note-php-mssql
    ```
 
