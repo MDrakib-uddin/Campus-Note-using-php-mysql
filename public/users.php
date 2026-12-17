@@ -1,0 +1,13 @@
+<?php
+require_once __DIR__.'/../app/bootstrap.php';require_once __DIR__.'/../app/layout.php';requireRole(['admin']);
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ verifyCsrf();$name=trim($_POST['name']??'');$email=trim($_POST['email']??'');$pass=$_POST['password']??'';$role=$_POST['role']??'student';$dept=(int)($_POST['department_id']??0);
+ if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($pass)<10||!in_array($role,['admin','teacher','student'],true))$error='Check the form. Password must be at least 10 characters.';
+ else{try{$s=$pdo->prepare("INSERT INTO users(name,email,password_hash,role,department_id) VALUES(?,?,?,?,?)");$s->execute([$name,$email,password_hash($pass,PASSWORD_DEFAULT),$role,$dept?:null]);flash('success','User created.');redirect('users.php');}catch(Throwable $e){$error='Could not create user. The email may already be registered.';}}
+}
+$users=$pdo->query("SELECT u.id,u.name,u.email,u.role,u.is_active,d.name AS department FROM users u LEFT JOIN departments d ON d.id=u.department_id ORDER BY u.created_at DESC")->fetchAll();$deps=$pdo->query("SELECT id,name FROM departments ORDER BY name")->fetchAll();
+pageStart('User management');?>
+<div class="two-col"><div class="panel"><div class="panel-head"><h2>Add a campus user</h2></div><?php if($error):?><div class="alert error"><?=e($error)?></div><?php endif;?><form method="post"><?php csrfField();?><label>Full name</label><input name="name" required><label>Email</label><input type="email" name="email" required><label>Temporary password <small>(10+ characters)</small></label><input type="password" name="password" minlength="10" required><label>Role</label><select name="role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select><label>Department</label><select name="department_id"><option value="0">Not assigned</option><?php foreach($deps as $d):?><option value="<?=$d['id']?>"><?=e($d['name'])?></option><?php endforeach;?></select><button class="btn primary full">Add user</button></form></div>
+<div class="panel"><div class="panel-head"><h2>Campus directory</h2><span class="count-pill"><?=count($users)?> users</span></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Status</th></tr></thead><tbody><?php foreach($users as $u):?><tr><td><strong><?=e($u['name'])?></strong><small><?=e($u['email'])?></small></td><td><span class="tag"><?=e(ucfirst($u['role']))?></span></td><td><?=e($u['department']??'—')?></td><td><?=$u['is_active']?'Active':'Inactive'?></td></tr><?php endforeach;?></tbody></table></div></div></div>
+<?php pageEnd();?>
