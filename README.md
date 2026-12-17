@@ -166,29 +166,29 @@ Never commit `.env` or real database credentials to version control.
 
 ---
 
-## InfinityFree Deployment Guide (বাংলা নির্দেশনা)
+## InfinityFree Deployment Guide
 
-> এই নির্দেশনা বর্তমান PHP/MySQL build-এর জন্য। পূর্ণ পরিকল্পনার কিছু feature এখনো তৈরি হয়নি; এই build-এ login, student registration, user/subject management, notes, favorites এবং recently viewed আছে।
+> This guide applies to the current PHP/MySQL build (login, student registration, user/subject management, notes, favorites, and recently viewed).
 
-### ১. InfinityFree hosting ও domain প্রস্তুত করুন
+### 1. Prepare InfinityFree Hosting and Domain
 
-1. InfinityFree Client Area-তে account খুলে hosting account ও domain/subdomain তৈরি করুন।
-2. Hosting Control Panel-এ PHP version নির্বাচন করার সুযোগ থাকলে PHP **8.3** বেছে নিন। InfinityFree-এর free hosting-এর PHP version বদলাতে পারে; তাদের বর্তমান version দেখে নিন। এই project-এর জন্য PHP 8.1+ এবং `pdo_mysql`, `mbstring` দরকার।
+1. Create an account in the InfinityFree Client Area and set up a hosting account and domain/subdomain.
+2. In the Hosting Control Panel, select PHP **8.3** if available (check your current panel version; this project requires PHP 8.1+ with `pdo_mysql` and `mbstring`).
 
-### ২. MySQL database তৈরি করুন
+### 2. Create and Import the MySQL Database
 
-1. Hosting Control Panel → **MySQL Databases** খুলুন।
-2. একটি database তৈরি করুন। Control Panel-এ দেখানো সম্পূর্ণ database name, username ও hostname হুবহু লিখে রাখুন—নামে account prefix থাকতে পারে।
-3. Hosting-এর MySQL password এবং hostname Control Panel/Client Area-তে যেভাবে দেওয়া আছে সেভাবেই ব্যবহার করুন। `localhost` দেবেন না।
-4. Control Panel-এর **phpMyAdmin** link দিয়ে database খুলুন। phpMyAdmin-এ database select করে **Import** tab থেকে `database/campus_note.sql` upload করে import করুন।
+1. Open **MySQL Databases** in the Hosting Control Panel.
+2. Create a database and note the full database name, username, and hostname shown (names typically include an account prefix).
+3. Use the exact MySQL password and hostname provided in the Control Panel/Client Area—do **not** use `localhost`.
+4. Open **phpMyAdmin** from the Control Panel, select your database, go to the **Import** tab, and upload `database/campus_note.sql`.
 
-SQL file-এ `CREATE DATABASE` বা `USE campus_note` নেই, তাই এটি আপনার hosting-এর prefixed database-এ সরাসরি import করা যাবে।
+The SQL file does not contain `CREATE DATABASE` or `USE campus_note`, so it imports directly into your prefixed hosting database.
 
-### ৩. Project files upload করুন
+### 3. Upload Project Files
 
-InfinityFree-এর FTP details Client Area-এর **FTP Details** অংশে পাওয়া যায়। FileZilla-তে FTP host, username ও password দিয়ে login করুন; official guide-এ FTP host হিসেবে `ftpupload.net` দেওয়া আছে।
+Find your FTP credentials in the **FTP Details** section of the Client Area (InfinityFree's official guide lists `ftpupload.net` as the FTP host) and connect using FileZilla or another FTP client.
 
-আপনার website-এর `htdocs` folder-এর ভেতরে `campus-note` নামে folder তৈরি করে project-এর সব folder ও file সেখানে upload করুন—`app`, `database`, `public`, `storage`, `.htaccess`, `.env.example` ইত্যাদি। `public` folder-এর ভেতরের file-গুলো project root-এ সরাবেন না।
+Create a `campus-note` directory inside your site's `htdocs` folder and upload all project directories and files (`app`, `database`, `public`, `storage`, `.htaccess`, `.env.example`, etc.) into it. Do **not** move the contents of `public/` into the project root.
 
 Folder layout:
 
@@ -202,17 +202,17 @@ htdocs/
     └── storage/
 ```
 
-Site URL হবে:
+Your site URL will be:
 
 ```text
 https://YOUR-DOMAIN/campus-note/public/
 ```
 
-InfinityFree-তে website files `htdocs`-এর ভেতরে রাখতে হয়। Project root `.htaccess` `.env` আটকায়; `app/`, `database/` ও `storage/`-এর `.htaccess` সরাবেন না।
+Keep the root `.htaccess` (which blocks `.env`) and the `.htaccess` files inside `app/`, `database/`, and `storage/`.
 
-### ৪. Hosting-এর `.env` তৈরি করুন
+### 4. Create the Production `.env`
 
-Local computer-এর `.env` upload করবেন না—ওটিতে local database connection আছে। `.env.example`-কে template ধরে server-এর `htdocs/campus-note/` folder-এ নতুন `.env` বানিয়ে নিচের values বসান:
+Do not upload your local `.env` file. Using `.env.example` as a template, create a new `.env` inside `htdocs/campus-note/` on the server:
 
 ```ini
 APP_NAME="Campus Note"
@@ -226,24 +226,24 @@ DB_USER=MYSQL_USERNAME_FROM_CONTROL_PANEL
 DB_PASS=MYSQL_PASSWORD_FROM_CLIENT_AREA
 ```
 
-`APP_KEY` নিজে তৈরি করুন; উদাহরণ: `php -r "echo bin2hex(random_bytes(32));"`। Database host, database name, username ও password নিজের Control Panel থেকে নিন—README, screenshot বা public repository-তে password দেবেন না।
+Generate your own `APP_KEY` (for example: `php -r "echo bin2hex(random_bytes(32));"`). Never expose database credentials in READMEs, screenshots, or public repositories.
 
-### ৫. প্রথম Admin তৈরি ও site পরীক্ষা করুন
+### 5. Create the First Admin and Test the Site
 
-1. `https://YOUR-DOMAIN/campus-note/public/setup.php` খুলে প্রথম administrator তৈরি করুন।
-2. Admin login করে `https://YOUR-DOMAIN/campus-note/public/users.php` থেকে teacher/student account যোগ করুন। Student চাইলে `register.php` থেকেও account খুলতে পারে।
-3. Login করে notes, note reading, favorites এবং subjects পরীক্ষা করুন।
-4. Admin তৈরির পর FTP দিয়ে `htdocs/campus-note/public/setup.php` মুছে দিন।
+1. Open `https://YOUR-DOMAIN/campus-note/public/setup.php` to create the first administrator.
+2. Sign in as admin and add teacher/student accounts from `https://YOUR-DOMAIN/campus-note/public/users.php` (students can also self-register via `register.php`).
+3. Verify login, note creation/reading, favorites, and subjects.
+4. Delete `htdocs/campus-note/public/setup.php` via FTP after creating the administrator.
 
-### ৬. Local database-এর data নিতে চাইলে
+### 6. Migrating Local Data (Optional)
 
-`database/campus_note.sql` schema ও sample academic structure তৈরি করে; local MySQL-এর users, admin passwords বা notes এতে নেই। সেগুলো নিতে হলে local database থেকে phpMyAdmin/MySQL Workbench দিয়ে আলাদা backup export করুন, তারপর hosting database-এর phpMyAdmin → **Import** দিয়ে import করুন। Import-এর আগে database-নির্দিষ্ট `CREATE DATABASE`/`USE` statements বাদ দিন। আগে backup নিন।
+`database/campus_note.sql` creates only the schema and sample academic structure—it does not include your local users, passwords, or notes. To copy local data, export a backup from your local database via phpMyAdmin/MySQL Workbench, strip any database-specific `CREATE DATABASE` / `USE` statements, and import it into the hosting database via phpMyAdmin.
 
-### সাধারণ সমস্যা
+### Troubleshooting
 
-- **Database connection error:** `DB_HOST`-এ Control Panel-এ দেওয়া `sql...infinityfree.com` hostname ব্যবহার হয়েছে কি না দেখুন; `localhost` কাজ করবে না।
-- **404/default welcome page:** files সঠিক domain-এর `htdocs`-এ এবং URL-এ `/campus-note/public/` আছে কি না দেখুন।
-- **`.env` পাওয়া যাচ্ছে না:** FTP client-এ hidden files দেখান; `.env` server-এ project root-এ আছে কি না নিশ্চিত করুন।
-- **500 error:** PHP version, `pdo_mysql`/`mbstring`, `.env` values ও hosting error log যাচাই করুন। Error reporting public site-এ চালু রাখবেন না।
+- **Database connection error:** Verify `DB_HOST` uses the `sql...infinityfree.com` hostname from the Control Panel, not `localhost`.
+- **404 / default welcome page:** Confirm files are inside the domain's `htdocs/campus-note/` folder and the URL ends with `/campus-note/public/`.
+- **`.env` not found:** Enable hidden files in your FTP client and confirm `.env` is in `htdocs/campus-note/`.
+- **500 error:** Check the PHP version, `pdo_mysql`/`mbstring` extensions, `.env` values, and hosting error logs. Keep error display disabled in production.
 
-InfinityFree-এর official guides: [FTP upload](https://forum.infinityfree.com/t/how-to-upload-files-with-ftp/49306) · [MySQL database setup](https://forum.infinityfree.com/t/how-to-setup-a-new-mysql-database/49342) · [MySQL connection details](https://forum.infinityfree.com/t/how-to-connect-with-mysql/49340) · [Database import](https://forum.infinityfree.com/t/how-to-import-a-mysql-database-backup/49341) · [PHP 8.3 announcement](https://forum.infinityfree.com/t/free-hosting-is-now-upgraded-to-php-8-3/109714)
+InfinityFree official guides: [FTP upload](https://forum.infinityfree.com/t/how-to-upload-files-with-ftp/49306) · [MySQL database setup](https://forum.infinityfree.com/t/how-to-setup-a-new-mysql-database/49342) · [MySQL connection details](https://forum.infinityfree.com/t/how-to-connect-with-mysql/49340) · [Database import](https://forum.infinityfree.com/t/how-to-import-a-mysql-database-backup/49341) · [PHP 8.3 announcement](https://forum.infinityfree.com/t/free-hosting-is-now-upgraded-to-php-8-3/109714)
